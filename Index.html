@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Keuangan</title>
+<style>
+  :root{
+    --bg:#ecf2fb;--card:#ffffff;--ink:#12213a;--mute:#5f7391;--line:#dbe5f3;--soft:#f1f6fd;
+    --brand1:#0a3a8a;--brand2:#1f6fe0;
+    --red:#d32f2f;--red-bg:#fdecec;--amb:#b26a00;--amb-bg:#fff3dc;--grn:#1b8a4b;--grn-bg:#e6f6ec;--gry:#6b7a90;--gry-bg:#eceff4;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1426;--card:#142038;--ink:#e8f0fc;--mute:#9db0cf;--line:#24365a;--soft:#192a4a;
+    --red:#ff6b6b;--red-bg:#3a1f26;--amb:#ffb74d;--amb-bg:#3a2e17;--grn:#5ad28b;--grn-bg:#173026;--gry:#9aa8bf;--gry-bg:#222d44;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.4}
+  header{background:linear-gradient(120deg,var(--brand1),var(--brand2));color:#fff;padding:16px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .hrow{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:1px 0 0}
+  .brand{display:flex;gap:13px;align-items:center}
+  .logo{width:46px;height:46px;border-radius:13px;background:#fff;color:var(--brand1);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.2);flex:none}
+  .logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;padding:4px}
+  .co{font-size:11.5px;opacity:.92;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  header .sub{font-size:12px;opacity:.9;margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .badge-demo{background:#ffd166;color:#4a3300;font-weight:700;border-radius:999px;padding:1px 9px;font-size:11px}
+  .btns{display:flex;gap:8px}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;padding:7px 12px;transition:.15s}
+  button:hover{background:rgba(255,255,255,.22)}
+  button.spin .ic{display:inline-block;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
+  .banner{padding:11px 14px;border-radius:12px;margin-bottom:16px;font-weight:600}
+  .banner.demo{background:var(--amb-bg);color:var(--amb)}
+  .banner.err{background:var(--red-bg);color:var(--red)}
+  h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+  h2:after{content:"";flex:1;height:1px;background:var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .hero{display:grid;grid-template-columns:300px 1fr;gap:14px}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  .score{padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .donut{position:relative;width:170px;height:170px}
+  .donut svg{transform:rotate(-90deg)}
+  .donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut .pct{font-size:34px;font-weight:800;line-height:1}
+  .donut .cap{font-size:11px;color:var(--mute);margin-top:4px}
+  .legend{display:flex;gap:14px;margin-top:12px;font-size:12px;flex-wrap:wrap;justify-content:center}
+  .legend span{display:flex;align-items:center;gap:5px;color:var(--mute)}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .legend b{color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .kpi{padding:14px;position:relative;overflow:hidden;transition:.15s;animation:rise .4s ease both}
+  .kpi:hover{transform:translateY(-2px)}
+  .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gry)}
+  .kpi.s-KRITIS:before{background:var(--red)} .kpi.s-WASPADA:before{background:#f5a300} .kpi.s-OK:before{background:#2fa863}
+  .kpi .top{display:flex;gap:10px;align-items:center}
+  .kpi .ico{width:38px;height:38px;border-radius:11px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  .kpi .lbl{font-size:12px;color:var(--mute);line-height:1.25}
+  .kpi .val{font-size:25px;font-weight:800;margin:10px 0 8px;letter-spacing:-.5px;white-space:nowrap}
+  .kpi .foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .kpi .kmod{font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .p-KRITIS{background:var(--red-bg);color:var(--red)} .p-WASPADA{background:var(--amb-bg);color:var(--amb)}
+  .p-OK{background:var(--grn-bg);color:var(--grn)} .p-INFO,.p-BELUM{background:var(--gry-bg);color:var(--gry)}
+  .p-FRESH{background:var(--grn-bg);color:var(--grn)} .p-STALE{background:var(--red-bg);color:var(--red)} .p-NODATE{background:var(--amb-bg);color:var(--amb)}
+  .alerts{padding:6px 14px}
+  .alert{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .alert:last-child{border-bottom:0}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .dot.KRITIS{background:var(--red);box-shadow:0 0 0 4px var(--red-bg)} .dot.WASPADA{background:#f5a300;box-shadow:0 0 0 4px var(--amb-bg)}
+  .alert .t{flex:1;min-width:0} .alert .t b{display:block} .alert .t small{color:var(--mute)}
+  .alert .v{font-weight:800;white-space:nowrap}
+  .more{padding:10px;text-align:center}
+  .link{background:none;border:0;color:var(--brand2);font-weight:700;padding:4px 8px;cursor:pointer}
+  [data-theme="dark"] .link{color:#8ec1ff}
+  .link:hover{background:var(--soft)}
+  .ok-all{padding:22px;text-align:center;color:var(--grn);font-weight:700}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600}
+  .chip:hover{background:var(--soft)}
+  .chip.on{background:var(--brand1);border-color:var(--brand1);color:#fff}
+  [data-theme="dark"] .chip.on{background:#2f7bf0;border-color:#2f7bf0}
+  .search{flex:1;min-width:160px;max-width:300px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-left:auto}
+  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+  @media(max-width:430px){.mods{grid-template-columns:1fr}}
+  .mod{overflow:hidden;animation:rise .4s ease both}
+  .mod .band{height:5px;background:var(--gry)}
+  .mod.w-KRITIS .band{background:var(--red)} .mod.w-WASPADA .band{background:#f5a300} .mod.w-OK .band{background:#2fa863}
+  .mod .head{padding:13px 14px 8px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+  .mod .ico{width:36px;height:36px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .mod h3{margin:0;font-size:15px}
+  .mod .desc{color:var(--mute);font-size:12px;margin-top:2px}
+  .mod .caret{margin-left:auto;color:var(--mute);transition:.2s;flex:none}
+  .mod.closed .caret{transform:rotate(-90deg)}
+  .mod .meta{padding:0 14px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--mute)}
+  .mod .counts{display:flex;gap:5px;margin-left:auto}
+  .mod .open{color:var(--brand2);text-decoration:none;font-weight:700}
+  [data-theme="dark"] .mod .open{color:#8ec1ff}
+  .mod .body{padding:0 14px 12px}
+  .mod.closed .body{display:none}
+  .mod table{width:100%;border-collapse:collapse}
+  .mod td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:middle}
+  .mod td.v{text-align:right;font-weight:700;white-space:nowrap}
+  .mod td.s{text-align:right;width:96px}
+  .mod .none{color:var(--mute);font-size:12px;padding:6px 0}
+  .empty{padding:30px;text-align:center;color:var(--mute)}
+  .overlay{position:fixed;inset:0;background:rgba(10,18,32,.65);display:flex;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(3px)}
+  .overlay .box{background:var(--card);padding:24px;border-radius:18px;width:min(340px,90vw);box-shadow:var(--shadow)}
+  .overlay input{width:100%;padding:11px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--card);color:var(--ink)}
+  .overlay button{background:var(--brand1);border-color:var(--brand1);width:100%}
+  .hidden{display:none}
+  .loader{padding:80px 20px;text-align:center;color:var(--mute)}
+  .skeleton{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .skeleton div{height:110px;border-radius:16px;background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  footer{color:var(--mute);font-size:11px;padding:6px 16px 36px;text-align:center}
+
+  .hright{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .clock{text-align:right;line-height:1.15}
+  #clockT{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  #clockD{font-size:12px;opacity:.92}
+  #clockZ{font-size:11px;opacity:.8;font-weight:700;margin-left:4px}
+  .badge-next{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:1px 10px;font-size:11px;font-weight:700}
+  .tabs{max-width:1240px;margin:12px auto 0;display:flex;gap:6px}
+  .tabs button{border:0;border-bottom:3px solid transparent;border-radius:9px 9px 0 0;background:transparent;padding:8px 16px;color:rgba(255,255,255,.85);font-weight:600}
+  .tabs button:hover{background:rgba(255,255,255,.1)}
+  .tabs button.on{border-bottom-color:#fff;color:#fff;background:rgba(255,255,255,.15)}
+  @media(max-width:640px){.clock{text-align:left}.hright{width:100%;justify-content:space-between}}
+  /* jadwal sholat */
+  .sh-top{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+  @media(max-width:860px){.sh-top{grid-template-columns:1fr}}
+  .sh-next{padding:20px;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;border:0}
+  .sh-next .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+  .sh-next .n{font-size:32px;font-weight:800;margin:4px 0}
+  .sh-next .c{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+  .sh-next .s{font-size:12px;opacity:.9;margin-top:6px}
+  .sh-city{padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .sh-city label{font-size:12px;color:var(--mute);font-weight:700}
+  .sh-city select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+  .sh-city .dt{font-size:16px;font-weight:700}
+  .sh-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+  .tm{padding:14px;text-align:center;transition:.15s}
+  .tm .nm{font-size:12px;color:var(--mute);font-weight:700}
+  .tm .tt{font-size:24px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+  .tm.minor .tt{font-size:19px;color:var(--mute)}
+  .tm.past{opacity:.55}
+  .tm.now{border:2px solid var(--brand2)}
+  .tm.nxt{background:var(--brand2);border-color:var(--brand2);color:#fff;transform:translateY(-2px)}
+  .tm.nxt .nm{color:#fff;opacity:.92}
+  .sh-month{margin-top:6px}
+  .sh-mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+  .sh-mnav b{font-size:15px}
+  .sh-mnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+  .sh-mnav button:hover{background:var(--soft)}
+  .tscroll{overflow-x:auto;border-radius:14px}
+  table.sh{width:100%;border-collapse:collapse;min-width:640px;background:var(--card)}
+  table.sh th{position:sticky;top:0;background:var(--brand1);color:#fff;padding:9px 8px;font-size:12px;text-align:center}
+  table.sh td{padding:8px;text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  table.sh td:first-child,table.sh th:first-child{text-align:left;padding-left:14px}
+  table.sh tr.today td{background:var(--brand2);color:#fff;font-weight:700}
+  table.sh tr.fri td:first-child{color:var(--brand2);font-weight:700}
+  table.sh tr.today.fri td:first-child{color:#fff}
+  .sh-note{color:var(--mute);font-size:11.5px;margin-top:12px;line-height:1.5}
+
+  .ag-wrap{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}
+  @media(max-width:900px){.ag-wrap{grid-template-columns:1fr}}
+  .ag-list{padding:6px 14px 10px}
+  .ag-month{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:12px 0 4px}
+  .ag{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ag:last-child{border-bottom:0}
+  .agd{width:46px;flex:none;text-align:center;border-radius:11px;padding:5px 0;background:var(--soft)}
+  .agd b{display:block;font-size:18px;line-height:1.1}
+  .agd span{font-size:10.5px;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .agt{flex:1;min-width:0}
+  .agt b{display:block}
+  .agt small{color:var(--mute);display:block}
+  .agt .warn{color:var(--amb);font-weight:600;margin-top:2px}
+  .agr{text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}
+  .hmin{font-size:11px;color:var(--mute);font-weight:700}
+  .t-libur{background:var(--red-bg);color:var(--red)} .t-cuti{background:var(--amb-bg);color:var(--amb)}
+  .t-pajak{background:#e3eeff;color:#1b5bc4} .t-keuangan{background:#e3eeff;color:#1b5bc4}
+  .t-bayar{background:var(--grn-bg);color:var(--grn)} .t-agenda{background:#efe6fb;color:#6a3fb5} .t-panjang{background:#fde9f1;color:#b0245f}
+  [data-theme="dark"] .t-pajak,[data-theme="dark"] .t-keuangan{background:#1d3358;color:#8ec1ff}
+  [data-theme="dark"] .t-agenda{background:#2e2349;color:#c7a9ff} [data-theme="dark"] .t-panjang{background:#3b1f2f;color:#ff8fba}
+  .agd.hol{background:var(--red-bg)} .agd.hol b{color:var(--red)} .agd.cut{background:var(--amb-bg)} .agd.cut b{color:var(--amb)}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .side .card{padding:14px}
+  .side h4{margin:0 0 8px;font-size:13px}
+  .nearest .nm{font-size:18px;font-weight:800}
+  .nearest .sb{color:var(--mute);font-size:12px;margin-top:2px}
+  table.hk{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.hk th{font-size:11px;color:var(--mute);text-align:right;padding:4px 2px}
+  table.hk th:first-child,table.hk td:first-child{text-align:left}
+  table.hk td{padding:6px 2px;border-top:1px solid var(--line);text-align:right}
+  table.hk td b{font-size:14px}
+  .impact div{padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .impact div:last-child{border-bottom:0}
+  .ag-note{color:var(--mute);font-size:11px;margin-top:8px;line-height:1.5}
+  .badge-hol{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:1px 10px;font-size:11px;font-weight:700}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media print{header .btns,.toolbar,.more{display:none} header{position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact} body{background:#fff} .mod.closed .body{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="logo" id="logo">PT</div>
+      <div>
+        <div class="co" id="coName">Perusahaan</div>
+        <h1>Dashboard Keuangan</h1>
+        <div class="sub"><span id="sub">Memuat data...</span><span id="demoBadge" class="badge-demo hidden">MODE DEMO</span><span id="nextChip" class="badge-next hidden"></span><span id="holChip" class="badge-hol hidden"></span></div>
+      </div>
+    </div>
+    <div class="hright">
+      <div class="clock"><div><span id="clockT">--:--:--</span><span id="clockZ"></span></div><div id="clockD"></div></div>
+      <div class="btns">
+        <button id="btnTheme" title="Ganti tema terang atau gelap"><span id="themeIc">🌙</span></button>
+        <button id="btnReload" title="Ambil data terbaru dari semua modul"><span class="ic">↻</span> Muat ulang</button>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs"><button class="on" data-p="dash">📊 Dashboard</button><button data-p="sholat">🕌 Jadwal Sholat</button></nav>
+</header>
+
+<div id="pinbox" class="overlay hidden">
+  <div class="box">
+    <b>🔒 Masukkan PIN</b>
+    <div id="pinmsg" style="color:#d32f2f;font-size:12px;min-height:16px"></div>
+    <input id="pin" type="password" autocomplete="off" placeholder="PIN">
+    <button id="btnPin">Buka dashboard</button>
+  </div>
+</div>
+
+<div id="pageDash"><div class="wrap" id="app"><div class="skeleton"><div></div><div></div><div></div><div></div></div><div class="loader">Memuat data dari modul keuangan...</div></div></div>
+<div id="pageSholat" class="hidden"><div class="wrap" id="sholatApp"></div></div>
+<footer><span id="coFoot"></span> | Data diambil langsung dari file modul keuangan di Google Sheets. Ambang status mengikuti sheet KPI.</footer>
+
+<script>
+var API_URL = 'https://script.google.com/macros/s/AKfycbwl3COGao1_TZxlj8xhJHaptvgbmdvjkBxcTDLWkg1J5DMEkLkzkHnn2TKcjt93qcGf/exec';
+
+// Pengganti google.script.run agar halaman bisa berjalan di GitHub Pages
+var google = { script: { get run() {
+  var ok = function(){}, gagal = function(){};
+  var r = {
+    withSuccessHandler: function(f){ ok = f; return r; },
+    withFailureHandler: function(f){ gagal = f; return r; },
+    getDashboardData: function(pin, force){
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'getDashboardData', pin: pin, force: force })
+      })
+      .then(function(res){ return res.json(); })
+      .then(ok, gagal);
+    }
+  };
+  return r;
+}}};
+</script>
+
+<script>
+// ===== PENGATURAN TAMPILAN (boleh diubah) =====
+var COMPANY_NAME='PT Mentari Prima Niaga';   // nama di header; ganti sesuai nama perusahaan
+var COMPANY_LOGO_URL='https://www.facebook.com/photo/?fbid=777606344369721&set=a.777606311036391';                     // logo gambar: isi dengan alamat gambar atau data URI base64; kosongkan untuk memakai singkatan nama
+var COMPANY_LOGO='';                         // kosongkan agar logo otomatis memakai singkatan nama; atau isi dengan inisial, misalnya 'MPN'
+var GROUPS=[
+  {key:'kas',label:'Kas & Likuiditas',icon:'💧',mods:['Cash Flow Forecast Mingguan','Kas Kecil Proyek','Forecast Cash Flow Proyek','Laporan Cash Flow Proyek']},
+  {key:'ph',label:'Piutang & Hutang',icon:'🔄',mods:['Aging Piutang','Aging Hutang','Aging Piutang Sewa Peralatan']},
+  {key:'pajak',label:'Pajak',icon:'🏛️',mods:['Rekap Pajak','Rekap PPN Keluaran dan Masukan','PPh 21','PPN KMS Swakelola']},
+  {key:'ops',label:'Operasional',icon:'📋',mods:['To Do List Harian Keuangan']}
+];
+var KPI_ICON={K02:'💰',K06:'📈',K09:'🧾',K15:'🏛️',K20:'⏰',K34:'🏗️'};
+// ==============================================
+var PIN='',DATA=null,FILTER='ALL',GROUP='ALL',QUERY='',SHOW_ALL_ALERTS=false,CLOSED={};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pc(s){return s==='BELUM TERHUBUNG'?'BELUM':s;}
+function pill(s){return s?'<span class="pill p-'+pc(s)+'">'+esc(s)+'</span>':'';}
+function freshPill(f){
+  if(f==='TERKINI')return '<span class="pill p-FRESH">● Terkini</span>';
+  if(f==='PERLU DIPERBARUI')return '<span class="pill p-STALE">● Perlu diperbarui</span>';
+  return '<span class="pill p-NODATE">● Belum ada tanggal</span>';
+}
+function groupOf(name){for(var i=0;i<GROUPS.length;i++){if(GROUPS[i].mods.indexOf(name)>=0)return GROUPS[i];}return {key:'lain',label:'Lainnya',icon:'📁',mods:[]};}
+function worst(m){var r=0;m.kpis.forEach(function(k){if(k.status==='KRITIS')r=Math.max(r,3);else if(k.status==='WASPADA')r=Math.max(r,2);else if(k.status==='OK')r=Math.max(r,1);});return ['','OK','WASPADA','KRITIS'][r];}
+function cnt(m,s){return m.kpis.filter(function(k){return k.status===s;}).length;}
+
+function donut(c){
+  var k=c.KRITIS,w=c.WASPADA,o=c.OK,t=k+w+o,R=64,C=2*Math.PI*R;
+  var segs=[[o,'#2fa863'],[w,'#f5a300'],[k,'#d32f2f']],off=0,h='';
+  h+='<svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="18"/>';
+  if(t>0)segs.forEach(function(s){if(!s[0])return;var len=C*s[0]/t;h+='<circle cx="85" cy="85" r="'+R+'" fill="none" stroke="'+s[1]+'" stroke-width="18" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'"/>';off+=len;});
+  h+='</svg>';
+  var pct=t?Math.round(o/t*100)+'%':'-';
+  return '<div class="donut">'+h+'<div class="mid"><div class="pct">'+pct+'</div><div class="cap">KPI aman</div></div></div>';
+}
+
+function load(force){
+  var b=document.getElementById('btnReload');b.classList.add('spin');
+  document.getElementById('sub').textContent='Memuat data...';
+  google.script.run.withSuccessHandler(function(d){b.classList.remove('spin');render(d);})
+    .withFailureHandler(function(e){b.classList.remove('spin');showError(e&&e.message?e.message:String(e));}).getDashboardData(PIN,!!force);
+}
+function showError(msg){
+  document.getElementById('app').innerHTML='<div class="banner err">Gagal memuat data: '+esc(msg)+'</div>';
+  document.getElementById('sub').textContent='Terjadi kesalahan';
+}
+function render(d){
+  DATA=d;
+  var pinbox=document.getElementById('pinbox');
+  if(d&&d.needPin){pinbox.classList.remove('hidden');document.getElementById('pinmsg').textContent=d.message||'';document.getElementById('sub').textContent='PIN diperlukan';return;}
+  pinbox.classList.add('hidden');
+  if(!d||!d.ok){showError(d&&d.error?d.error:'data kosong');return;}
+  document.getElementById('sub').textContent='Diperbarui '+d.meta.generatedAt+' WIB';
+  document.getElementById('demoBadge').classList.toggle('hidden',!d.meta.demo);
+  var c=d.counts,h='';
+  if(d.meta.demo)h+='<div class="banner demo">Mode demo: angka yang tampil adalah contoh. Hubungkan link modul di sheet Menu Modul, lalu ubah KPI!B2 menjadi Tidak.</div>';
+
+  // hero
+  h+='<div class="hero"><div class="card score">'+donut(c)+'<div class="legend"><span><i style="background:#d32f2f"></i><b>'+c.KRITIS+'</b> kritis</span><span><i style="background:#f5a300"></i><b>'+c.WASPADA+'</b> waspada</span><span><i style="background:#2fa863"></i><b>'+c.OK+'</b> aman</span></div>'
+    +(c.PERLU_UPDATE?'<div style="margin-top:10px;font-size:12px;color:var(--red);font-weight:700">⚠ '+c.PERLU_UPDATE+' modul perlu diperbarui</div>':'')
+    +(c.BELUM?'<div style="margin-top:6px;font-size:12px;color:var(--mute)">'+c.BELUM+' KPI belum terhubung</div>':'')+'</div>';
+  h+='<div class="kpis">';
+  d.main.forEach(function(k,i){
+    h+='<div class="card kpi s-'+pc(k.status)+'" style="animation-delay:'+(i*60)+'ms"><div class="top"><div class="ico">'+(KPI_ICON[k.id]||'📌')+'</div><div class="lbl">'+esc(k.name)+'</div></div>'
+      +'<div class="val">'+esc(k.short)+'</div><div class="foot">'+pill(k.status)+'<span class="kmod" title="'+esc(k.modul)+'">'+esc(k.modul)+'</span></div></div>';
+  });
+  h+='</div></div>';
+
+  // perlu perhatian
+  h+='<h2>🔔 Perlu perhatian <span style="font-weight:600;color:var(--ink)">('+d.alerts.length+')</span></h2>';
+  if(!d.alerts.length)h+='<div class="card ok-all">✅ Tidak ada KPI berstatus kritis atau waspada.</div>';
+  else{
+    var LIM=5,list=SHOW_ALL_ALERTS?d.alerts:d.alerts.slice(0,LIM);
+    h+='<div class="card alerts">';
+    list.forEach(function(a){h+='<div class="alert"><span class="dot '+a.status+'"></span><div class="t"><b>'+esc(a.name)+'</b><small>'+esc(a.modul)+'</small></div><div class="v">'+esc(a.display)+'</div>'+pill(a.status)+'</div>';});
+    h+='</div>';
+    if(d.alerts.length>LIM)h+='<div class="more"><button class="link" id="btnMore">'+(SHOW_ALL_ALERTS?'Tampilkan lebih sedikit':'Lihat semua '+d.alerts.length+' peringatan')+'</button></div>';
+  }
+
+  h+=agendaHtml(d.agenda||[]);
+
+  // modul
+  h+='<h2>🧩 Per modul</h2><div class="toolbar"><div class="chips" id="chips">';
+  [['ALL','Semua status'],['KRITIS','Kritis'],['WASPADA','Waspada'],['OK','Aman']].forEach(function(f){h+='<button class="chip'+(FILTER===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>';});
+  h+='</div><input class="search" id="q" type="search" placeholder="Cari modul atau KPI..." value="'+esc(QUERY)+'"></div>';
+  h+='<div class="chips" id="gchips" style="margin-bottom:14px"><button class="chip'+(GROUP==='ALL'?' on':'')+'" data-g="ALL">Semua kelompok</button>';
+  GROUPS.forEach(function(g){h+='<button class="chip'+(GROUP===g.key?' on':'')+'" data-g="'+g.key+'">'+g.icon+' '+g.label+'</button>';});
+  h+='</div><div class="mods">';
+  var q=QUERY.toLowerCase(),shown=0;
+  d.modules.forEach(function(m,i){
+    var g=groupOf(m.name);
+    if(GROUP!=='ALL'&&g.key!==GROUP)return;
+    var rows=m.kpis.filter(function(k){
+      if(FILTER!=='ALL'&&k.status!==FILTER)return false;
+      if(q&&(k.name+' '+m.name).toLowerCase().indexOf(q)<0)return false;
+      return true;
+    });
+    if((FILTER!=='ALL'||q)&&!rows.length)return;
+    shown++;
+    var w=worst(m),closed=CLOSED[m.name]===true;
+    h+='<div class="card mod w-'+w+(closed?' closed':'')+'" data-m="'+esc(m.name)+'" style="animation-delay:'+(i*40)+'ms"><div class="band"></div>'
+      +'<div class="head"><div class="ico">'+g.icon+'</div><div><h3>'+esc(m.name)+'</h3><div class="desc">'+esc(m.desc)+'</div></div><span class="caret">▾</span></div>'
+      +'<div class="meta">'+freshPill(m.freshness)+(m.lastUpdated?'<span>'+esc(m.lastUpdated)+'</span>':'')+(m.pic?'<span>👤 '+esc(m.pic)+'</span>':'')
+      +'<span class="counts">'+(cnt(m,'KRITIS')?'<span class="pill p-KRITIS">'+cnt(m,'KRITIS')+'</span>':'')+(cnt(m,'WASPADA')?'<span class="pill p-WASPADA">'+cnt(m,'WASPADA')+'</span>':'')+(cnt(m,'OK')?'<span class="pill p-OK">'+cnt(m,'OK')+'</span>':'')+'</span></div>'
+      +'<div class="body">';
+    if(!rows.length)h+='<div class="none">'+(m.kpis.length?'Tidak ada KPI yang cocok.':'Belum ada KPI untuk modul ini.')+'</div>';
+    else{h+='<table>';rows.forEach(function(k){h+='<tr><td>'+esc(k.name)+'</td><td class="v">'+esc(k.display)+'</td><td class="s">'+pill(k.status)+'</td></tr>';});h+='</table>';}
+    if(m.url)h+='<div style="margin-top:8px"><a class="open" href="'+esc(m.url)+'" target="_blank" rel="noopener">Buka file ↗</a></div>';
+    h+='</div></div>';
+  });
+  if(!shown)h+='<div class="empty" style="grid-column:1/-1">Tidak ada modul yang cocok dengan filter.</div>';
+  h+='</div>';
+  var keepQ=document.activeElement&&document.activeElement.id==='q';
+  document.getElementById('app').innerHTML=h;
+  bind();
+  if(keepQ){var qi=document.getElementById('q');qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length);}
+}
+function bind(){
+  Array.prototype.forEach.call(document.querySelectorAll('#agH .chip'),function(b){b.onclick=function(){AG_H=parseInt(b.getAttribute('data-h'),10);render(DATA);};});
+  Array.prototype.forEach.call(document.querySelectorAll('#agF .chip'),function(b){b.onclick=function(){AG_F=b.getAttribute('data-f');render(DATA);};});
+  var more=document.getElementById('btnMore');if(more)more.onclick=function(){SHOW_ALL_ALERTS=!SHOW_ALL_ALERTS;render(DATA);};
+  Array.prototype.forEach.call(document.querySelectorAll('#chips .chip'),function(b){b.onclick=function(){FILTER=b.getAttribute('data-f');render(DATA);};});
+  Array.prototype.forEach.call(document.querySelectorAll('#gchips .chip'),function(b){b.onclick=function(){GROUP=b.getAttribute('data-g');render(DATA);};});
+  var q=document.getElementById('q');if(q)q.oninput=function(){QUERY=q.value;render(DATA);};
+  Array.prototype.forEach.call(document.querySelectorAll('.mod .head'),function(hd){hd.onclick=function(){
+    var card=hd.parentNode,n=card.getAttribute('data-m');CLOSED[n]=!card.classList.contains('closed');card.classList.toggle('closed');};});
+}
+function initials(n){var w=String(n).replace(/\b(PT|CV|UD|Tbk)\b\.?/gi,'').trim().split(/\s+/).filter(Boolean);return w.slice(0,3).map(function(x){return x.charAt(0).toUpperCase();}).join('')||'K';}
+(function(){document.getElementById('coName').textContent=COMPANY_NAME;(function(){var lg=document.getElementById('logo'),ini=COMPANY_LOGO||initials(COMPANY_NAME);lg.textContent=ini;
+    if(COMPANY_LOGO_URL){var im=new Image();im.alt=COMPANY_NAME;im.onload=function(){lg.textContent='';lg.appendChild(im);};im.onerror=function(){lg.textContent=ini;};im.src=COMPANY_LOGO_URL;}})();document.getElementById('coFoot').textContent=COMPANY_NAME;document.title=COMPANY_NAME+' - Dashboard Keuangan';})();
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('themeIc').textContent=t==='dark'?'☀️':'🌙';}
+(function(){var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;setTheme(dark?'dark':'light');})();
+document.getElementById('btnTheme').onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');};
+document.getElementById('btnReload').onclick=function(){load(true);};
+document.getElementById('btnPin').onclick=function(){PIN=document.getElementById('pin').value;load(false);};
+document.getElementById('pin').addEventListener('keydown',function(e){if(e.key==='Enter'){PIN=this.value;load(false);}});
+
+/*PRAY-START*/
+var PRAY=(function(){
+  var D2R=Math.PI/180;
+  function sin(d){return Math.sin(d*D2R);} function cos(d){return Math.cos(d*D2R);} function tan(d){return Math.tan(d*D2R);}
+  function asin(x){return Math.asin(x)/D2R;} function acos(x){return Math.acos(x)/D2R;} function atan2(y,x){return Math.atan2(y,x)/D2R;} function acot(x){return Math.atan(1/x)/D2R;}
+  function fix(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a;}
+  function julian(y,m,d){if(m<=2){y-=1;m+=12;}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;}
+  function sunPos(jd){
+    var D=jd-2451545.0,g=fix(357.529+0.98560028*D,360),q=fix(280.459+0.98564736*D,360);
+    var L=fix(q+1.915*sin(g)+0.020*sin(2*g),360),e=23.439-0.00000036*D;
+    var RA=atan2(cos(e)*sin(L),cos(L))/15,eqt=q/15-fix(RA,24),decl=asin(sin(e)*sin(L));
+    return {decl:decl,eqt:eqt};
+  }
+  function midDay(jd,t){return fix(12-sunPos(jd+t).eqt,24);}
+  function angleTime(jd,lat,angle,t,ccw){
+    var decl=sunPos(jd+t).decl,noon=midDay(jd,t);
+    var c=(-sin(angle)-sin(decl)*sin(lat))/(cos(decl)*cos(lat));
+    if(c>1||c<-1)return NaN;
+    var T=acos(c)/15;return noon+(ccw?-T:T);
+  }
+  function asrTime(jd,lat,factor,t){var decl=sunPos(jd+t).decl;return angleTime(jd,lat,-acot(factor+tan(Math.abs(lat-decl))),t,false);}
+  // parameter bawaan: metode Kemenag RI (Subuh 20 derajat, Isya 18 derajat, ihtiyat 2 menit)
+  var P={fajr:20,isha:18,ihtiyat:2,imsakMenit:10,dhuhaAlt:4.5,asr:1};
+  function compute(y,m,d,lat,lng,tz,opt){
+    opt=opt||{};var p={};for(var k in P)p[k]=P[k];for(var k2 in opt)p[k2]=opt[k2];
+    var jd=julian(y,m,d)-lng/(15*24);
+    var fajr=angleTime(jd,lat,p.fajr,5/24,true),sunrise=angleTime(jd,lat,0.833,6/24,true),dhuha=angleTime(jd,lat,-p.dhuhaAlt,8/24,true);
+    var dhuhr=midDay(jd,12/24),asr=asrTime(jd,lat,p.asr,13/24),sunset=angleTime(jd,lat,0.833,18/24,false),isha=angleTime(jd,lat,p.isha,18/24,false);
+    var adj=tz-lng/15,ih=p.ihtiyat/60;
+    var r={fajr:fajr+adj+ih,sunrise:sunrise+adj-ih,dhuha:dhuha+adj,dhuhr:dhuhr+adj+ih,asr:asr+adj+ih,maghrib:sunset+adj+ih,isha:isha+adj+ih};
+    r.imsak=r.fajr-p.imsakMenit/60;
+    return r;
+  }
+  function toMin(h){return isNaN(h)?NaN:Math.round(h*60);}
+  return {compute:compute,toMin:toMin,params:P};
+})();
+/*PRAY-END*/
+
+var CITIES=[
+  {n:'Jepara',lat:-6.5886,lng:110.6681,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Kudus',lat:-6.8048,lng:110.8405,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Demak',lat:-6.8909,lng:110.6395,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Pati',lat:-6.7559,lng:111.0380,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Yogyakarta',lat:-7.7956,lng:110.3695,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Jakarta',lat:-6.2088,lng:106.8456,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Bandung',lat:-6.9175,lng:107.6191,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Semarang',lat:-6.9667,lng:110.4167,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Surakarta (Solo)',lat:-7.5755,lng:110.8243,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Surabaya',lat:-7.2575,lng:112.7521,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Malang',lat:-7.9666,lng:112.6326,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Medan',lat:3.5952,lng:98.6722,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Banda Aceh',lat:5.5483,lng:95.3238,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Padang',lat:-0.9471,lng:100.4172,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Pekanbaru',lat:0.5071,lng:101.4478,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Batam',lat:1.0456,lng:104.0305,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Palembang',lat:-2.9761,lng:104.7754,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Bandar Lampung',lat:-5.45,lng:105.2667,tz:'Asia/Jakarta',z:'WIB',o:7},
+  {n:'Pontianak',lat:-0.0263,lng:109.3425,tz:'Asia/Jakarta',z:'WIB',o:7},{n:'Banjarmasin',lat:-3.3194,lng:114.5908,tz:'Asia/Makassar',z:'WITA',o:8},
+  {n:'Balikpapan',lat:-1.2379,lng:116.8529,tz:'Asia/Makassar',z:'WITA',o:8},{n:'Denpasar',lat:-8.6705,lng:115.2126,tz:'Asia/Makassar',z:'WITA',o:8},
+  {n:'Mataram',lat:-8.5833,lng:116.1167,tz:'Asia/Makassar',z:'WITA',o:8},{n:'Makassar',lat:-5.1477,lng:119.4327,tz:'Asia/Makassar',z:'WITA',o:8},
+  {n:'Manado',lat:1.4748,lng:124.8421,tz:'Asia/Makassar',z:'WITA',o:8},{n:'Kupang',lat:-10.1772,lng:123.607,tz:'Asia/Makassar',z:'WITA',o:8},
+  {n:'Ambon',lat:-3.6954,lng:128.1814,tz:'Asia/Jayapura',z:'WIT',o:9},{n:'Jayapura',lat:-2.5337,lng:140.7181,tz:'Asia/Jayapura',z:'WIT',o:9}
+];
+var DEFAULT_CITY='Jepara';   // kota awal; boleh diganti di halaman Jadwal Sholat
+var CITY=0,MV=null,PAGE='dash',LAST_KEY='';
+var NAMES={imsak:'Imsak',fajr:'Subuh',sunrise:'Terbit',dhuha:'Dhuha',dhuhr:'Dzuhur',asr:'Ashar',maghrib:'Maghrib',isha:'Isya'};
+var FIVE=['fajr','dhuhr','asr','maghrib','isha'];
+var DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function pad(n){return (n<10?'0':'')+n;}
+function hhmm(min){if(isNaN(min))return '--:--';min=((min%1440)+1440)%1440;return pad(Math.floor(min/60))+':'+pad(min%60);}
+function tzNow(tz,date){
+  var f=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date||new Date()),o={};
+  f.forEach(function(p){if(p.type!=='literal')o[p.type]=parseInt(p.value,10);});
+  return {y:o.year,m:o.month,d:o.day,h:o.hour%24,mi:o.minute,s:o.second};
+}
+function dayTimes(y,m,d,c){
+  var r=PRAY.compute(y,m,d,c.lat,c.lng,c.o),out={};
+  for(var k in r)out[k]=PRAY.toMin(r[k]);
+  return out;
+}
+function addDay(y,m,d,n){var t=new Date(Date.UTC(y,m-1,d+n));return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()};}
+function dow(y,m,d){return new Date(Date.UTC(y,m-1,d)).getUTCDay();}
+function nextPrayer(c){
+  var n=tzNow(c.tz),sec=n.h*3600+n.mi*60+n.s,t=dayTimes(n.y,n.m,n.d,c),i;
+  for(i=0;i<FIVE.length;i++){if(t[FIVE[i]]*60>sec)return {key:FIVE[i],at:t[FIVE[i]],left:t[FIVE[i]]*60-sec,tomorrow:false,times:t,now:n};}
+  var nd=addDay(n.y,n.m,n.d,1),t2=dayTimes(nd.y,nd.m,nd.d,c);
+  return {key:'fajr',at:t2.fajr,left:t2.fajr*60+86400-sec,tomorrow:true,times:t,now:n};
+}
+function dur(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return pad(h)+':'+pad(m)+':'+pad(s);}
+function durText(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h>0?h+' j '+m+' m':m+' m';}
+
+function tick(){
+  try{updateHolChip();}catch(e){}
+  var c=CITIES[CITY],now=new Date(),n=tzNow(c.tz,now);
+  document.getElementById('clockT').textContent=pad(n.h)+':'+pad(n.mi)+':'+pad(n.s);
+  document.getElementById('clockZ').textContent=c.z;
+  document.getElementById('clockD').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:c.tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  var np=nextPrayer(c),chip=document.getElementById('nextChip');
+  chip.classList.remove('hidden');
+  chip.textContent='🕌 '+NAMES[np.key]+' '+hhmm(np.at)+' · '+durText(np.left)+' lagi';
+  if(PAGE==='sholat'){
+    var key=n.y+'-'+n.m+'-'+n.d+'-'+np.key+'-'+CITY;
+    if(key!==LAST_KEY)renderSholat();
+    var el=document.getElementById('shCount');if(el)el.textContent=dur(np.left);
+  }
+}
+function renderSholat(){
+  var c=CITIES[CITY],n=tzNow(c.tz),np=nextPrayer(c),t=np.times,h='',sec=n.h*3600+n.mi*60+n.s;
+  LAST_KEY=n.y+'-'+n.m+'-'+n.d+'-'+np.key+'-'+CITY;
+  if(!MV)MV={y:n.y,m:n.m};
+  h+='<div class="sh-top"><div class="card sh-next"><div class="k">Sholat berikutnya'+(np.tomorrow?' (besok)':'')+'</div><div class="n">'+NAMES[np.key]+' '+hhmm(np.at)+' '+c.z+'</div><div class="c" id="shCount">'+dur(np.left)+'</div><div class="s">menuju waktu '+NAMES[np.key]+' di '+esc(c.n)+'</div></div>';
+  h+='<div class="card sh-city"><label for="citySel">Kota</label><select id="citySel">';
+  CITIES.forEach(function(x,i){h+='<option value="'+i+'"'+(i===CITY?' selected':'')+'>'+esc(x.n)+' ('+x.z+')</option>';});
+  h+='</select><div class="dt">'+new Intl.DateTimeFormat('id-ID',{timeZone:c.tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'</div></div></div>';
+  h+='<h2>🕌 Waktu sholat hari ini</h2><div class="sh-times">';
+  var order=['imsak','fajr','sunrise','dhuha','dhuhr','asr','maghrib','isha'],lastPassed='';
+  FIVE.forEach(function(k){if(t[k]*60<=sec)lastPassed=k;});
+  order.forEach(function(k){
+    var minor=(k==='imsak'||k==='sunrise'||k==='dhuha'),cls='card tm'+(minor?' minor':'');
+    if(!np.tomorrow&&k===np.key)cls+=' nxt';else if(t[k]*60<=sec)cls+=' past';
+    if(k===lastPassed&&!(!np.tomorrow&&k===np.key))cls+=' now';
+    h+='<div class="'+cls+'"><div class="nm">'+NAMES[k]+'</div><div class="tt">'+hhmm(t[k])+'</div></div>';
+  });
+  h+='</div>';
+  h+='<h2>📅 Jadwal sebulan</h2><div class="sh-mnav"><button id="mPrev">‹ Bulan lalu</button><b>'+MONTHS[MV.m-1]+' '+MV.y+' · '+esc(c.n)+'</b><button id="mNext">Bulan depan ›</button></div>';
+  h+='<div class="card tscroll sh-month"><table class="sh"><thead><tr><th>Tanggal</th><th>Imsak</th><th>Subuh</th><th>Terbit</th><th>Dhuha</th><th>Dzuhur</th><th>Ashar</th><th>Maghrib</th><th>Isya</th></tr></thead><tbody>';
+  var dim=new Date(Date.UTC(MV.y,MV.m,0)).getUTCDate();
+  for(var d=1;d<=dim;d++){
+    var tt=dayTimes(MV.y,MV.m,d,c),w=dow(MV.y,MV.m,d),isToday=(MV.y===n.y&&MV.m===n.m&&d===n.d);
+    h+='<tr class="'+(isToday?'today ':'')+(w===5?'fri':'')+'"><td>'+DAYS[w]+', '+d+'</td>';
+    order.forEach(function(k){h+='<td>'+hhmm(tt[k])+'</td>';});
+    h+='</tr>';
+  }
+  h+='</tbody></table></div>';
+  h+='<div class="sh-note">Jadwal dihitung otomatis di perangkat Anda berdasarkan koordinat kota, memakai parameter Kemenag RI (Subuh 20°, Isya 18°, ihtiyat 2 menit, Imsak 10 menit sebelum Subuh). Hasilnya dapat berbeda 1 sampai 2 menit dari jadwal resmi. Untuk acuan resmi, lihat jadwal Bimas Islam Kemenag atau masjid setempat.</div>';
+  document.getElementById('sholatApp').innerHTML=h;
+  document.getElementById('citySel').onchange=function(){CITY=parseInt(this.value,10);try{localStorage.setItem('dash_city',CITIES[CITY].n);}catch(e){}tick();LAST_KEY='';renderSholat();};
+  document.getElementById('mPrev').onclick=function(){MV.m--;if(MV.m<1){MV.m=12;MV.y--;}renderSholat();};
+  document.getElementById('mNext').onclick=function(){MV.m++;if(MV.m>12){MV.m=1;MV.y++;}renderSholat();};
+}
+function showPage(p){
+  PAGE=p;
+  document.getElementById('pageDash').classList.toggle('hidden',p!=='dash');
+  document.getElementById('pageSholat').classList.toggle('hidden',p!=='sholat');
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});
+  document.getElementById('btnReload').style.display=(p==='dash')?'':'none';
+  if(p==='sholat'){LAST_KEY='';renderSholat();}
+  window.scrollTo(0,0);
+}
+(function(){
+  var saved=DEFAULT_CITY;try{saved=localStorage.getItem('dash_city')||DEFAULT_CITY;}catch(e){}
+  CITIES.forEach(function(x,i){if(x.n===saved)CITY=i;});
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){showPage(b.getAttribute('data-p'));};});
+  tick();setInterval(tick,1000);
+})();
+
+// ===== AGENDA & HARI LIBUR =====
+// Sumber: SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama (2026: No. 1497/2/5 Tahun 2025; 2027: No. 1205/3/2 Tahun 2026).
+// Tanggal Idul Fitri dan Idul Adha 1448 H ditetapkan Menteri Agama; tanggal dapat bergeser. Perbarui daftar ini tiap tahun.
+var HOLIDAYS=[
+  ['2026-12-24','Cuti bersama Natal','cuti'],['2026-12-25','Hari Raya Natal (Kelahiran Yesus Kristus)','libur'],
+  ['2027-01-01','Tahun Baru 2027 Masehi','libur'],['2027-01-05',"Isra Mi'raj Nabi Muhammad SAW 1448 H",'libur'],
+  ['2027-02-05','Cuti bersama Tahun Baru Imlek','cuti'],['2027-02-06','Tahun Baru Imlek 2578 Kongzili','libur'],
+  ['2027-03-08','Hari Suci Nyepi (Tahun Baru Saka 1949)','libur'],['2027-03-09','Cuti bersama Idul Fitri','cuti'],
+  ['2027-03-10','Idul Fitri 1448 H','libur'],['2027-03-11','Idul Fitri 1448 H','libur'],['2027-03-12','Cuti bersama Idul Fitri','cuti'],['2027-03-15','Cuti bersama Idul Fitri','cuti'],
+  ['2027-03-25','Cuti bersama Wafat Yesus Kristus','cuti'],['2027-03-26','Wafat Yesus Kristus','libur'],['2027-03-28','Kebangkitan Yesus Kristus (Paskah)','libur'],
+  ['2027-05-01','Hari Buruh Internasional','libur'],['2027-05-06','Kenaikan Yesus Kristus','libur'],['2027-05-17','Idul Adha 1448 H','libur'],
+  ['2027-05-18','Cuti bersama Idul Adha','cuti'],['2027-05-19','Cuti bersama Waisak','cuti'],['2027-05-20','Hari Raya Waisak 2571 BE','libur'],
+  ['2027-06-01','Hari Lahir Pancasila','libur'],['2027-06-06','1 Muharam / Tahun Baru Islam 1449 H','libur'],
+  ['2027-08-15','Maulid Nabi Muhammad SAW','libur'],['2027-08-17','Proklamasi Kemerdekaan RI','libur'],
+  ['2027-12-24','Cuti bersama Natal','cuti'],['2027-12-25','Hari Raya Natal (Kelahiran Yesus Kristus)','libur'],['2027-12-26',"Isra Mi'raj Nabi Muhammad SAW 1449 H",'libur']
+];
+var HOLIDAY_DATA_UNTIL='2027-12-31';
+var COUNT_CUTI_AS_OFF=true;   // cuti bersama dianggap hari tidak kerja (bagi swasta sifatnya fakultatif; ubah ke false bila perusahaan tetap bekerja)
+var PAY_WEEKDAY=5;            // hari pembayaran rutin mingguan (0=Minggu ... 5=Jumat); isi -1 untuk menyembunyikan
+var FIN_RULES=[               // tenggat rutin bulanan; day: tanggal, atau 'eom' = akhir bulan. Sesuaikan dengan kebijakan perusahaan.
+  {day:10,title:'Setor PPh 21, 23, dan 4(2)',type:'pajak'},
+  {day:15,title:'Setor PPh 25, PPh Final, dan PPN KMS',type:'pajak'},
+  {day:20,title:'Lapor SPT Masa PPh',type:'pajak'},
+  {day:'eom',title:'Setor dan lapor PPN',type:'pajak'},
+  {day:25,title:'Penggajian (jadwal internal)',type:'keuangan'}
+];
+var AG_H=60,AG_F='ALL';
+var HMAP={};HOLIDAYS.forEach(function(h){HMAP[h[0]]=h;});
+var TYPE_LABEL={libur:'Libur nasional',cuti:'Cuti bersama',pajak:'Pajak',keuangan:'Keuangan',bayar:'Pembayaran',agenda:'Agenda',panjang:'Libur panjang'};
+var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function dKey(dt){return dt.getUTCFullYear()+'-'+pad(dt.getUTCMonth()+1)+'-'+pad(dt.getUTCDate());}
+function dFrom(k){var p=k.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function isOffKey(k){
+  var dw=dFrom(k).getUTCDay(),h=HMAP[k];
+  return dw===0||dw===6||!!(h&&(h[2]==='libur'||(COUNT_CUTI_AS_OFF&&h[2]==='cuti')));
+}
+function offReason(k){var dw=dFrom(k).getUTCDay(),h=HMAP[k];if(h&&(h[2]==='libur'||(COUNT_CUTI_AS_OFF&&h[2]==='cuti')))return h[1];if(dw===0)return 'hari Minggu';if(dw===6)return 'hari Sabtu';return '';}
+function prevWork(k){var dt=dFrom(k);for(var i=0;i<14;i++){dt=new Date(dt.getTime()-864e5);if(!isOffKey(dKey(dt)))return dKey(dt);}return null;}
+function nextWork(k){var dt=dFrom(k);for(var i=0;i<14;i++){dt=new Date(dt.getTime()+864e5);if(!isOffKey(dKey(dt)))return dKey(dt);}return null;}
+function longDate(k){var dt=dFrom(k);return HARI[dt.getUTCDay()]+', '+dt.getUTCDate()+' '+BLN[dt.getUTCMonth()]+' '+dt.getUTCFullYear();}
+function todayKey(){var n=tzNow(CITIES[CITY].tz);return n.y+'-'+pad(n.m)+'-'+pad(n.d);}
+function dayDiff(a,b){return Math.round((dFrom(b)-dFrom(a))/864e5);}
+function hLabel(n){return n===0?'Hari ini':(n===1?'Besok':'H-'+n);}
+function buildAgenda(today,horizon,extra){
+  var items=[],start=dFrom(today),endK=dKey(new Date(start.getTime()+horizon*864e5));
+  for(var i=0;i<=horizon;i++){
+    var dt=new Date(start.getTime()+i*864e5),k=dKey(dt),dw=dt.getUTCDay(),dd=dt.getUTCDate(),last=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,0)).getUTCDate();
+    if(HMAP[k])items.push({k:k,type:HMAP[k][2],title:HMAP[k][1],note:''});
+    if(PAY_WEEKDAY>=0&&dw===PAY_WEEKDAY){var off=isOffKey(k);items.push({k:k,type:'bayar',title:'Hari pembayaran mingguan',note:'',off:off,alt:off?prevWork(k):null});}
+    FIN_RULES.forEach(function(r){
+      if((r.day==='eom'&&dd===last)||r.day===dd){var o=isOffKey(k);items.push({k:k,type:r.type,title:r.title,note:'',off:o,alt:o?prevWork(k):null});}
+    });
+  }
+  (extra||[]).forEach(function(e){if(e.date>=today&&e.date<=endK)items.push({k:e.date,type:'agenda',title:e.title,note:e.note||'',sub:e.type||''});});
+  // libur panjang (3 hari libur berurutan atau lebih, minimal memuat satu libur/cuti)
+  var run=[],hasHol=false,scan=horizon+7;
+  for(var j=0;j<=scan+1;j++){
+    var d2=new Date(start.getTime()+j*864e5),k2=dKey(d2),off2=j<=scan&&isOffKey(k2);
+    if(off2){run.push(k2);if(HMAP[k2]&&(HMAP[k2][2]==='libur'||(COUNT_CUTI_AS_OFF&&HMAP[k2][2]==='cuti')))hasHol=true;}
+    else{ if(run.length>=3&&hasHol&&run[0]<=endK){items.push({k:run[0],type:'panjang',title:'Libur panjang '+run.length+' hari',note:longDate(run[0])+' s.d. '+longDate(run[run.length-1])});}
+      run=[];hasHol=false;}
+  }
+  var order={libur:0,cuti:1,panjang:2,pajak:3,keuangan:4,bayar:5,agenda:6};
+  items.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:order[a.type]-order[b.type];});
+  return items;
+}
+function workdays(y,m){
+  var dim=new Date(Date.UTC(y,m,0)).getUTCDate(),cal=dim,wk=0,hol=0,work=0;
+  for(var d=1;d<=dim;d++){var k=y+'-'+pad(m)+'-'+pad(d),dw=dFrom(k).getUTCDay(),h=HMAP[k];
+    if(dw===0||dw===6)wk++;else if(h&&(h[2]==='libur'||(COUNT_CUTI_AS_OFF&&h[2]==='cuti')))hol++;else work++;}
+  return {cal:cal,wk:wk,hol:hol,work:work,covered:(y+'-'+pad(m)+'-01')<=HOLIDAY_DATA_UNTIL&&(y+'-'+pad(m)+'-01')>='2026-12-01'};
+}
+function nearestHoliday(today){
+  var arr=HOLIDAYS.filter(function(h){return h[0]>=today&&(h[2]==='libur'||h[2]==='cuti');}).sort(function(a,b){return a[0]<b[0]?-1:1;});
+  return arr.length?arr[0]:null;
+}
+function agendaHtml(extra){
+  var today=todayKey(),items=buildAgenda(today,AG_H,extra),h='';
+  var nh=nearestHoliday(today),tn=today.split('-');
+  h+='<h2>📅 Agenda & hari libur</h2><div class="toolbar"><div class="chips" id="agH">';
+  [[30,'30 hari'],[60,'60 hari'],[90,'90 hari']].forEach(function(x){h+='<button class="chip'+(AG_H===x[0]?' on':'')+'" data-h="'+x[0]+'">'+x[1]+'</button>';});
+  h+='</div><div class="chips" id="agF" style="margin-left:6px">';
+  [['ALL','Semua'],['hol','Libur'],['fin','Pajak & keuangan'],['bayar','Pembayaran'],['agenda','Agenda saya']].forEach(function(x){h+='<button class="chip'+(AG_F===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>';});
+  h+='</div></div>';
+  var shown=items.filter(function(it){
+    if(AG_F==='ALL')return true;
+    if(AG_F==='hol')return it.type==='libur'||it.type==='cuti'||it.type==='panjang';
+    if(AG_F==='fin')return it.type==='pajak'||it.type==='keuangan';
+    return it.type===AG_F;
+  });
+  h+='<div class="ag-wrap"><div class="card ag-list">';
+  if(!shown.length)h+='<div class="empty">Tidak ada agenda pada rentang ini.</div>';
+  var lastM='';
+  shown.forEach(function(it){
+    var dt=dFrom(it.k),mk=it.k.slice(0,7);
+    if(mk!==lastM){h+='<div class="ag-month">'+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][dt.getUTCMonth()]+' '+dt.getUTCFullYear()+'</div>';lastM=mk;}
+    var df=dayDiff(today,it.k),cls=it.type==='libur'?' hol':(it.type==='cuti'?' cut':'');
+    h+='<div class="ag"><div class="agd'+cls+'"><b>'+dt.getUTCDate()+'</b><span>'+BLN[dt.getUTCMonth()]+'</span></div><div class="agt"><b>'+esc(it.title)+'</b><small>'+HARI[dt.getUTCDay()]+(it.note?' · '+esc(it.note):'')+(it.sub?' · '+esc(it.sub):'')+'</small>';
+    if(it.off&&it.alt)h+='<div class="warn">⚠ Jatuh pada '+esc(offReason(it.k))+'. Saran: selesaikan paling lambat '+esc(longDate(it.alt))+'.</div>';
+    h+='</div><div class="agr"><span class="pill t-'+it.type+'">'+TYPE_LABEL[it.type]+'</span><span class="hmin">'+hLabel(df)+'</span></div></div>';
+  });
+  h+='</div><div class="side">';
+  // libur terdekat
+  h+='<div class="card nearest"><h4>🎌 Libur terdekat</h4>';
+  if(nh)h+='<div class="nm">'+esc(nh[1])+'</div><div class="sb">'+esc(longDate(nh[0]))+' · '+hLabel(dayDiff(today,nh[0]))+'</div>';
+  else h+='<div class="sb">Data libur belum tersedia. Perbarui daftar HOLIDAYS.</div>';
+  h+='</div>';
+  // hari kerja
+  h+='<div class="card"><h4>🗓 Hari kerja efektif</h4><table class="hk"><thead><tr><th>Bulan</th><th>Kalender</th><th>Akhir pekan</th><th>Libur</th><th>Kerja</th></tr></thead><tbody>';
+  var y=+tn[0],m=+tn[1];
+  for(var i=0;i<3;i++){var w=workdays(y,m);
+    h+='<tr><td>'+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][m-1]+' '+y+'</td><td>'+w.cal+'</td><td>'+w.wk+'</td><td>'+(w.covered?w.hol:'?')+'</td><td><b>'+(w.covered?w.work:'?')+'</b></td></tr>';
+    m++;if(m>12){m=1;y++;}}
+  h+='</tbody></table><div class="ag-note">Kolom Libur memuat libur nasional'+(COUNT_CUTI_AS_OFF?' dan cuti bersama':'')+' yang jatuh pada hari kerja. Tanda ? berarti data libur belum tersedia.</div></div>';
+  // catatan dampak
+  var imp=[];
+  items.forEach(function(it){
+    if(it.type==='bayar'&&it.off)imp.push('💸 <b>'+esc(longDate(it.k))+'</b>: hari pembayaran jatuh pada '+esc(offReason(it.k))+'. Majukan ke '+esc(it.alt?longDate(it.alt):'hari kerja sebelumnya')+'.');
+    else if((it.type==='pajak'||it.type==='keuangan')&&it.off)imp.push('🏛️ <b>'+esc(it.title)+'</b> ('+esc(longDate(it.k))+'): jatuh pada '+esc(offReason(it.k))+'. Aman diselesaikan '+esc(it.alt?longDate(it.alt):'sebelumnya')+'.');
+    else if(it.type==='panjang')imp.push('🏖 <b>'+esc(it.title)+'</b>: '+esc(it.note)+'. Siapkan pembayaran dan penagihan sebelumnya.');
+  });
+  h+='<div class="card impact"><h4>⚠ Catatan dampak ('+imp.length+')</h4>';
+  if(!imp.length)h+='<div style="color:var(--mute)">Tidak ada tenggat yang bertabrakan dengan hari libur pada rentang ini.</div>';
+  imp.slice(0,8).forEach(function(t){h+='<div>'+t+'</div>';});
+  if(imp.length>8)h+='<div style="color:var(--mute)">dan '+(imp.length-8)+' catatan lain dalam daftar agenda.</div>';
+  h+='</div>';
+  h+='<div class="ag-note">Sumber libur: SKB 3 Menteri. Untuk swasta, cuti bersama bersifat fakultatif. Tanggal Idul Fitri dan Idul Adha menunggu penetapan Menteri Agama. Saran penyelesaian lebih awal bersifat kehati-hatian; cek ketentuan perpajakan untuk batas waktu resmi.</div>';
+  h+='</div></div>';
+  return h;
+}
+var LAST_DAYKEY='';
+function updateHolChip(){
+  var tk=todayKey();if(tk===LAST_DAYKEY)return;LAST_DAYKEY=tk;
+  var nh=nearestHoliday(tk),chip=document.getElementById('holChip');
+  if(nh){chip.textContent='📅 '+nh[1].replace(/^Cuti bersama /,'Cuti ')+' · '+hLabel(dayDiff(tk,nh[0]));chip.classList.remove('hidden');}else chip.classList.add('hidden');
+}
+
+load(false);
+</script>
+</body>
+</html>
